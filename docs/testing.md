@@ -30,5 +30,5 @@ mvn -B test -Dtest=DataQueryTest#C3_rejectUnsafeSqlBeforeStart
 
 GitHub Actions runs:
 1. `bash scripts/scan-public.sh` — blocks tracked local env files, developer machine paths and common secret patterns.
-2. `mvn -B test` on Temurin JDK 8 and JDK 17 with empty `WECOM_*` and `DEEPSEEK_API_KEY` environment variables.
+2. `mvn -B test` on Temurin JDK 8 and JDK 17 on clean GitHub-hosted runners (no `WECOM_*` or model credentials present; channel tests pin their properties explicitly).
 3. `docker build` plus a live smoke check of `/admin/api/stats` inside the offline demo container.

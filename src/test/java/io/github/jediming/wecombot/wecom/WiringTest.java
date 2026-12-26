@@ -16,7 +16,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest(classes = WiringTest.Wiring.class, properties = "spring.datasource.url=jdbc:h2:mem:wiring;MODE=MySQL")
+@SpringBootTest(classes = WiringTest.Wiring.class, properties = {
+        "spring.datasource.url=jdbc:h2:mem:wiring;MODE=MySQL",
+        "wecom.bot-id=",
+        "wecom.bot-secret=",
+        "wecom.corp-id=ww-test"
+})
 class WiringTest {
     @EnableAutoConfiguration
     @Import({WecomConfiguration.class, WxJavaGateway.class, CallbackController.class,

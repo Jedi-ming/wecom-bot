@@ -24,10 +24,10 @@ jobs:
         java: ['8', '17']
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up JDK ${{ matrix.java }}
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: ${{ matrix.java }}
@@ -37,12 +37,6 @@ jobs:
 
       - name: Run unit and integration tests
         run: mvn -B test
-        env:
-          # Explicitly isolated empty values so runner environment can never point tests at real services.
-          WECOM_BOT_ID: ""
-          WECOM_BOT_SECRET: ""
-          WECOM_CORP_ID: ""
-          DEEPSEEK_API_KEY: ""
 
   docker-build:
     name: Docker build and offline demo smoke
@@ -50,7 +44,7 @@ jobs:
     timeout-minutes: 25
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Build image
         run: docker build -t wecom-bot:ci .
