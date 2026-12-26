@@ -138,7 +138,7 @@ cd wecom-bot
 docker compose up --build
 ```
 
-Open **http://127.0.0.1:18099/admin** (`admin` / `demo-admin`). To change the demo password: `DEMO_ADMIN_PASSWORD=my-local-pass docker compose up --build`.
+Open **http://127.0.0.1:18099/admin** (`admin` / `demo-admin`). To use your own local demo password, set `DEMO_ADMIN_PASSWORD` in your shell environment before running `docker compose up --build`.
 
 > Docker is deliberately not pre-configured with real `WECOM_*` credentials or mounted host directories. Never point a container with `local.env` mounted at the same Bot ID that is already running in production — see the long-connection warning below.
 
@@ -160,7 +160,7 @@ The bundled scripts use **`@benborla29/mcp-server-mysql@2.0.9`**, which has been
 1. **Create a dedicated read-only MySQL user** on the business database server (do not use root or a read-write app account):
 
    ```sql
-   CREATE USER 'wecom_ro'@'%' IDENTIFIED BY 'choose-a-strong-readonly-password';
+   CREATE USER 'wecom_ro'@'%' IDENTIFIED BY '<password>';
    GRANT SELECT ON your_business_db.* TO 'wecom_ro'@'%';
    FLUSH PRIVILEGES;
    ```
@@ -179,14 +179,14 @@ The bundled scripts use **`@benborla29/mcp-server-mysql@2.0.9`**, which has been
    chmod +x scripts/db1.local.sh scripts/db2.local.sh
    ```
 
-   Edit `scripts/db1.local.sh` and replace the default `MYSQL_DB` line with a full configuration block for database 1 (put this near the top, before the `exec` line):
+   Edit `scripts/db1.local.sh` and add the configuration block for database 1 near the top, **before** the `exec` line (private values below are left blank; fill them locally):
 
    ```bash
-   export MYSQL_HOST="db1.example.internal"
+   export MYSQL_HOST=""
    export MYSQL_PORT="3306"
-   export MYSQL_USER="wecom_ro"
-   export MYSQL_PASS="your-db1-readonly-password"
-   export MYSQL_DB="your_business_db"
+   export MYSQL_USER=""
+   export MYSQL_PASS=""
+   export MYSQL_DB=""
    ```
 
    And in `scripts/db2.local.sh` set the `MYSQL_*` values for database 2 (or omit the whole second slot by leaving `FINANCE_MCP_COMMAND` empty).
@@ -207,20 +207,20 @@ The bundled scripts use **`@benborla29/mcp-server-mysql@2.0.9`**, which has been
    chmod 600 local.env
    ```
 
-   Minimal config with database tools and the WeCom AI Bot long connection:
+   Template config (all private values are left blank — fill them in locally on your own machine). Set `ERP_MCP_COMMAND` / `FINANCE_MCP_COMMAND` to your wrapper script paths (e.g. `scripts/db1.local.sh`):
 
    ```properties
-   WECOM_BOT_ID=your_bot_id
-   WECOM_BOT_SECRET=your_bot_secret
-   DEEPSEEK_API_KEY=sk-your-real-key
+   WECOM_BOT_ID=
+   WECOM_BOT_SECRET=
+   DEEPSEEK_API_KEY=
    DEEPSEEK_MODEL=deepseek-flash
-   WECOM_BOT_DB_URL=jdbc:mysql://127.0.0.1:3306/wecom_bot?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
-   WECOM_BOT_DB_USER=root
-   WECOM_BOT_DB_PASSWORD=your-local-db-password
-   ADMIN_PASSWORD=choose-a-strong-admin-password
-   BOT_ALLOWED_USERS=wecom_userid_1,wecom_userid_2
-   ERP_MCP_COMMAND=scripts/db1.local.sh
-   FINANCE_MCP_COMMAND=scripts/db2.local.sh
+   WECOM_BOT_DB_URL=
+   WECOM_BOT_DB_USER=
+   WECOM_BOT_DB_PASSWORD=
+   ADMIN_PASSWORD=
+   BOT_ALLOWED_USERS=
+   ERP_MCP_COMMAND=
+   FINANCE_MCP_COMMAND=
    ```
 
 6. **Build and run from the repository root** (so relative `scripts/...` paths and `./local.env` resolve):
@@ -254,10 +254,10 @@ The bundled scripts use **`@benborla29/mcp-server-mysql@2.0.9`**, which has been
 Used when `WECOM_BOT_ID` is empty and `WECOM_CORP_ID` is set:
 
 ```properties
-WECOM_CORP_ID=ww_your_corp_id
-WECOM_SECRET=your_kf_app_secret
-WECOM_CALLBACK_TOKEN=your_callback_token
-WECOM_CALLBACK_AES_KEY=your_43_character_encoding_aes_key
+WECOM_CORP_ID=
+WECOM_SECRET=
+WECOM_CALLBACK_TOKEN=
+WECOM_CALLBACK_AES_KEY=
 ```
 
 Expose the service over HTTPS and set the callback URL in the WeCom kf admin settings to:
@@ -327,7 +327,7 @@ REST endpoints under `/admin/api/*` (HTTP Basic `admin:<ADMIN_PASSWORD>`, JSON w
 
 ```bash
 # List and create a FAQ entry
-export ADMIN_PASSWORD='your-admin-password'
+export ADMIN_PASSWORD=
 curl -u "admin:$ADMIN_PASSWORD" http://127.0.0.1:18092/admin/api/faqs
 curl -u "admin:$ADMIN_PASSWORD" -H 'Content-Type: application/json' \
   -d '{"question":"How do I request access?","answer":"Contact your bot administrator.","enabled":true}' \
@@ -440,7 +440,7 @@ docker compose up --build
 1. **建只读账号**（强烈建议专用只读账号，不要用 root）：
 
    ```sql
-   CREATE USER 'wecom_ro'@'%' IDENTIFIED BY '你的强密码';
+   CREATE USER 'wecom_ro'@'%' IDENTIFIED BY '<password>';
    GRANT SELECT ON your_business_db.* TO 'wecom_ro'@'%';
    FLUSH PRIVILEGES;
    ```
@@ -459,14 +459,14 @@ docker compose up --build
    chmod +x scripts/db1.local.sh scripts/db2.local.sh
    ```
 
-   分别编辑 `scripts/db1.local.sh` 和 `scripts/db2.local.sh`，把脚本里的 `export MYSQL_DB=...` 那几行换成各自完整的连接配置（放在 `exec` 行之前）：
+   分别编辑 `scripts/db1.local.sh` 和 `scripts/db2.local.sh`，在 `exec` 行**之前**加上各自的连接配置（以下私有值全部留空，请在本机自行填写）。`MYSQL_DB` 必须填写：`search_schema` / `describe_table` 用 `DATABASE()` 定位库：
 
    ```bash
-   export MYSQL_HOST="mysql.example.com"
+   export MYSQL_HOST=""
    export MYSQL_PORT="3306"
-   export MYSQL_USER="wecom_ro"
-   export MYSQL_PASS="该库的只读密码"
-   export MYSQL_DB="your_business_db"   # 必须设置：search_schema / describe_table 用 DATABASE() 定位库
+   export MYSQL_USER=""
+   export MYSQL_PASS=""
+   export MYSQL_DB=""
    ```
 
    公共启动器 `scripts/mcp-mysql.sh` 会强制 `ALLOW_INSERT_OPERATION=false` 等写开关为 `false`，加上应用层 `ReadOnlySql` 校验形成双重只读保护。
@@ -490,20 +490,20 @@ docker compose up --build
    java -Duser.timezone=Asia/Shanghai -jar target/wecom-bot-1.0.0.jar
    ```
 
-   `local.env` 最小示例（智能机器人长连接 + 两个数据库槽位）：
+   `local.env` 示例（所有私有值均留空，请在本机自行填写；`ERP_MCP_COMMAND` / `FINANCE_MCP_COMMAND` 填你的包装脚本路径，如 `scripts/db1.local.sh`）：
 
    ```properties
-   WECOM_BOT_ID=你的机器人ID
-   WECOM_BOT_SECRET=你的机器人Secret
-   DEEPSEEK_API_KEY=sk-你的DeepSeek密钥
+   WECOM_BOT_ID=
+   WECOM_BOT_SECRET=
+   DEEPSEEK_API_KEY=
    DEEPSEEK_MODEL=deepseek-flash
-   WECOM_BOT_DB_URL=jdbc:mysql://127.0.0.1:3306/wecom_bot?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
-   WECOM_BOT_DB_USER=root
-   WECOM_BOT_DB_PASSWORD=你的本地数据库密码
-   ADMIN_PASSWORD=设置一个强后台密码
-   BOT_ALLOWED_USERS=允许查数据的成员userid_1,成员userid_2
-   ERP_MCP_COMMAND=scripts/db1.local.sh
-   FINANCE_MCP_COMMAND=scripts/db2.local.sh
+   WECOM_BOT_DB_URL=
+   WECOM_BOT_DB_USER=
+   WECOM_BOT_DB_PASSWORD=
+   ADMIN_PASSWORD=
+   BOT_ALLOWED_USERS=
+   ERP_MCP_COMMAND=
+   FINANCE_MCP_COMMAND=
    ```
 
    启动后留意日志中的 `智能机器人已连接` 以及 `数据源自检 erp 正常` / `数据源自检 finance 正常`。若某数据源暂时不可用，自检只会记录告警，不会阻止机器人启动，后续查询时仍会按需重连。
