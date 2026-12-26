@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Maven test (JDK ${{ matrix.java }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        java: ['8', '17']
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK ${{ matrix.java }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+
+      - name: Public safety scan
+        run: bash scripts/scan-public.sh
+
+      - name: Run unit and integration tests
+        run: mvn -B test
+        env:
+          # Explicitly isolated empty values so runner environment can never point tests at real services.
+          WECOM_BOT_ID: ""
+          WECOM_BOT_SECRET: ""
+          WECOM_CORP_ID: ""
+          DEEPSEEK_API_KEY: ""
+
+  docker-build:
+    name: Docker build and offline demo smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t wecom-bot:ci .
+
+      - name: Smoke test offline demo container
+        run: |
+          trap 'docker rm -f wecom-bot-demo >/dev/null 2>&1 || true' EXIT
+          docker run -d --name wecom-bot-demo -p 127.0.0.1:18099:18099 \
+            -e SPRING_PROFILES_ACTIVE=demo -e DEMO_ADMIN_PASSWORD=ci-demo-pass wecom-bot:ci
+          export DEMO_PASS="ci-demo-pass"
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -u "admin:${DEMO_PASS}" http://127.0.0.1:18099/admin/api/stats?days=7 || true)
+            if [ "$code" = "200" ]; then echo "demo healthy"; exit 0; fi
+            sleep 2
+          done
+          docker logs wecom-bot-demo
+          exit 1

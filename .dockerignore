@@ -1,0 +1,10 @@
+target
+local.env
+.env
+.env.*
+.git
+.idea
+*.iml
+*.log
+docs
+scripts/*.local.sh

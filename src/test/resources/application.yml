@@ -1,0 +1,20 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:bot;MODE=MySQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  sql:
+    init:
+      mode: always
+wecom:
+  corp-id: ww-test
+  secret: test-secret
+  token: test-token
+  aes-key: abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG
+deepseek:
+  base-url: http://127.0.0.1:1
+  api-key: test-key
+  model: deepseek-flash
+bot:
+  max-calls-per-hour: 30
+  daily-token-budget: 2000000

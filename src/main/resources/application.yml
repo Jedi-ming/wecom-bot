@@ -1,0 +1,45 @@
+server:
+  port: 18092
+spring:
+  config:
+    import: "optional:file:./local.env[.properties]"
+  application:
+    name: wecom-bot
+  datasource:
+    url: ${WECOM_BOT_DB_URL:}
+    username: ${WECOM_BOT_DB_USER:}
+    password: ${WECOM_BOT_DB_PASSWORD:}
+  sql:
+    init:
+      mode: never
+wecom:
+  mode: ${WECOM_MODE:}
+  bot-id: ${WECOM_BOT_ID:}
+  bot-secret: ${WECOM_BOT_SECRET:}
+  corp-id: ${WECOM_CORP_ID:}
+  secret: ${WECOM_SECRET:}
+  token: ${WECOM_CALLBACK_TOKEN:}
+  aes-key: ${WECOM_CALLBACK_AES_KEY:}
+deepseek:
+  base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com}
+  api-key: ${DEEPSEEK_API_KEY:}
+  model: ${DEEPSEEK_MODEL:deepseek-flash}
+admin:
+  password: ${ADMIN_PASSWORD:}
+bot:
+  allowed-users: ${BOT_ALLOWED_USERS:}
+  max-calls-per-hour: 30
+  daily-token-budget: 2000000
+logging:
+  level:
+    me.chanjar.weixin: "OFF"
+    org.apache.http: "OFF"
+tools:
+  erp-mcp: ${ERP_MCP_COMMAND:}
+  finance-mcp: ${FINANCE_MCP_COMMAND:}
+  code-mcp: ${CODE_MCP_COMMAND:}
+  code-projects: ${CODE_PROJECTS:}
+  aliyun: ${ALIYUN_CLI:}
+  log-sources: ${LOG_SOURCES:}
+  aliyun-region: ${ALIYUN_REGION:}
+  wecom-cli: ${WECOM_CLI:}

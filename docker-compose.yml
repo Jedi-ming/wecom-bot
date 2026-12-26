@@ -1,0 +1,12 @@
+services:
+  # Offline demo by default: H2 in-memory DB, seeded synthetic data, DemoGateway (never contacts WeCom).
+  # Open http://127.0.0.1:18099/admin  (user: admin, password: demo-admin or DEMO_ADMIN_PASSWORD).
+  demo:
+    build: .
+    environment:
+      SPRING_PROFILES_ACTIVE: demo
+      DEMO_PORT: 18099
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:-demo-admin}
+      TZ: ${TZ:-Asia/Shanghai}
+    ports:
+      - "127.0.0.1:18099:18099"

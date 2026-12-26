@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WeCom Bot · 企业微信 AI 助手控制台</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="主侧边栏">
+      <div class="sidebar-top">
+        <a class="brand" href="#stats" aria-label="WeCom Bot 控制台首页">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
+              <path d="M6 10.5C6 7.46 8.46 5 11.5 5H20.5C23.54 5 26 7.46 26 10.5V17.5C26 20.54 23.54 23 20.5 23H14.2L9.2 26.8C8.55 27.29 7.62 26.83 7.62 26.01V22.7C6.62 21.6 6 20.12 6 18.5V10.5Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M16 10.2L17.15 13.15L20.1 14.3L17.15 15.45L16 18.4L14.85 15.45L11.9 14.3L14.85 13.15L16 10.2Z" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong class="brand-name">WeCom Bot</strong>
+            <span class="brand-sub">企业微信 AI 助手控制台</span>
+          </span>
+        </a>
+
+        <span class="mobile-guard-pill" title="只读查库保护与隐私脱敏已开启">
+          <span class="status-dot dot-ok" aria-hidden="true"></span>
+          <span>安全模式</span>
+        </span>
+      </div>
+
+      <nav class="nav" aria-label="主导航">
+        <a class="nav-item" href="#stats" data-nav="stats">
+          <svg class="nav-icon" viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+            <rect x="3" y="10.5" width="3.5" height="6.5" rx="1" stroke="currentColor" stroke-width="1.6"/>
+            <rect x="8.25" y="6.5" width="3.5" height="10.5" rx="1" stroke="currentColor" stroke-width="1.6"/>
+            <rect x="13.5" y="3" width="3.5" height="14" rx="1" stroke="currentColor" stroke-width="1.6"/>
+          </svg>
+          <span>数据概览</span>
+        </a>
+        <a class="nav-item" href="#chats" data-nav="chats">
+          <svg class="nav-icon" viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+            <path d="M4 5.5C4 4.12 5.12 3 6.5 3H13.5C14.88 3 16 4.12 16 5.5V11.5C16 12.88 14.88 14 13.5 14H8.6L5.2 16.6C4.74 16.95 4.08 16.62 4.08 16.04V13.6C4.03 13.38 4 13.14 4 12.9V5.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M7.5 7.75H12.5M7.5 10.5H10.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <span>会话记录</span>
+        </a>
+        <a class="nav-item" href="#faqs" data-nav="faqs">
+          <svg class="nav-icon" viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+            <path d="M4.5 4.5C4.5 3.67 5.17 3 6 3H15.5V15.5H6C5.17 15.5 4.5 16.17 4.5 17V4.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M4.5 17C4.5 16.17 5.17 15.5 6 15.5H15.5V17H6C5.17 17 4.5 17 4.5 17Z" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M8 7H12.5M8 10H11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <span>知识库 FAQ</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <section class="guard-card" aria-label="安全护栏说明">
+          <div class="guard-head">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+              <path d="M10 2.5L16 5V9.6C16 13.35 13.44 16.68 10 17.7C6.56 16.68 4 13.35 4 9.6V5L10 2.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M7.5 10.1L9.2 11.8L12.8 8.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="guard-title">安全模式已就绪</span>
+          </div>
+          <ul class="guard-list">
+            <li>
+              <span class="status-dot dot-ok" aria-hidden="true"></span>
+              <span><strong>只读保护</strong> · MCP 数据查询禁写</span>
+            </li>
+            <li>
+              <span class="status-dot dot-ok" aria-hidden="true"></span>
+              <span><strong>隐私脱敏</strong> · 敏感字段自动占位</span>
+            </li>
+            <li>
+              <span class="status-dot dot-info" aria-hidden="true"></span>
+              <span><strong>人工确认</strong> · 创建会议需二次审批</span>
+            </li>
+          </ul>
+        </section>
+        <p class="sidebar-meta">WeCom Bot · MIT Open Source</p>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <div id="error" class="alert-banner" role="alert" hidden>
+        <svg class="alert-icon" viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+          <circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M10 6.5V10.5M10 13.3H10.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span id="error-text" class="alert-text"></span>
+        <button type="button" id="error-close" class="icon-btn" aria-label="关闭提示">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+            <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <main class="main-content">
+        <!-- 数据概览 -->
+        <section id="page-stats" class="page" aria-labelledby="stats-heading" hidden>
+          <div class="page-header">
+            <div class="page-heading">
+              <h1 id="stats-heading">数据概览</h1>
+              <p class="page-desc">实时查看消息互动、只读数据查询、发送状态与每日 Token 预算消耗</p>
+            </div>
+            <div class="page-actions">
+              <div class="segmented" role="group" aria-label="统计时间范围">
+                <button type="button" class="seg-btn" data-days="7" aria-pressed="true">近 7 天</button>
+                <button type="button" class="seg-btn" data-days="30" aria-pressed="false">近 30 天</button>
+              </div>
+              <button type="button" id="stats-refresh" class="btn btn-secondary" aria-label="刷新数据概览">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+                  <path d="M13.5 8A5.5 5.5 0 1 1 11.9 4.1M13.5 3.5V6.5H10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>刷新</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="tiles" class="kpi-grid" aria-live="polite"></div>
+
+          <div class="charts-grid">
+            <figure id="chart-messages" class="card chart-card"></figure>
+            <figure id="chart-tokens" class="card chart-card"></figure>
+          </div>
+
+          <section class="card table-card" aria-labelledby="failures-heading">
+            <div class="card-header">
+              <div>
+                <h2 id="failures-heading">发送失败记录</h2>
+                <p class="card-sub">按发生时间倒序展示推送异常，点击可直接定位至对应会话线程</p>
+              </div>
+              <span id="failures-badge" class="pill pill-neutral">0 条</span>
+            </div>
+            <div id="failures" class="table-wrap"></div>
+          </section>
+        </section>
+
+        <!-- 会话记录 -->
+        <section id="page-chats" class="page" aria-labelledby="chats-heading" hidden>
+          <div class="page-header">
+            <div class="page-heading">
+              <h1 id="chats-heading">会话记录</h1>
+              <p class="page-desc">默认展示最近 50 个活跃会话，支持按完整客户 ID 精确检索对话历史</p>
+            </div>
+            <div class="page-actions">
+              <button type="button" id="chats-refresh" class="btn btn-secondary" aria-label="刷新会话列表">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+                  <path d="M13.5 8A5.5 5.5 0 1 1 11.9 4.1M13.5 3.5V6.5H10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>刷新列表</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="card chat-shell">
+            <div class="chat-sidebar">
+              <form class="chat-search" id="search" role="search">
+                <label class="sr-only" for="search-user">客户 ID</label>
+                <div class="search-field">
+                  <svg class="search-icon" viewBox="0 0 16 16" width="15" height="15" fill="none" aria-hidden="true">
+                    <circle cx="7.25" cy="7.25" r="4.75" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M11 11L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                  <input id="search-user" name="user" type="text" autocomplete="off" placeholder="输入完整客户 ID（区分大小写）">
+                </div>
+                <div class="search-actions">
+                  <button type="submit" class="btn btn-primary btn-sm">查找</button>
+                  <button type="button" id="search-reset" class="btn btn-ghost btn-sm" hidden>重置</button>
+                </div>
+              </form>
+              <div class="chat-list-meta">
+                <span id="chat-count">最近活跃会话</span>
+              </div>
+              <div id="list" class="chat-list" role="region" aria-label="会话列表"></div>
+            </div>
+
+            <div class="chat-main">
+              <div id="thread-header" class="thread-header" hidden></div>
+              <div id="thread" class="thread-body" aria-live="polite"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 知识库 FAQ -->
+        <section id="page-faqs" class="page" aria-labelledby="faqs-heading" hidden>
+          <div class="page-header">
+            <div class="page-heading">
+              <h1 id="faqs-heading">知识库 FAQ</h1>
+              <p class="page-desc">沉淀团队标准口径与高频问答，启用后将优先用于机器人精准回复</p>
+            </div>
+          </div>
+
+          <div class="faq-layout">
+            <form id="faq" class="card faq-form-card" novalidate>
+              <div class="card-header">
+                <div class="faq-form-head">
+                  <h2 id="faq-title">新增问答</h2>
+                  <span id="faq-mode-badge" class="pill pill-warn" hidden>编辑中</span>
+                </div>
+              </div>
+
+              <div class="form-body">
+                <div class="field">
+                  <div class="field-label-row">
+                    <label for="faq-question">问题标题</label>
+                    <span id="faq-q-count" class="char-count">0 / 500</span>
+                  </div>
+                  <input id="faq-question" name="question" type="text" maxlength="500" placeholder="例如：如何申请发票或查看历史账单？" required>
+                </div>
+
+                <div class="field">
+                  <div class="field-label-row">
+                    <label for="faq-answer">标准答案</label>
+                    <span id="faq-a-count" class="char-count">0 / 5000</span>
+                  </div>
+                  <textarea id="faq-answer" name="answer" maxlength="5000" rows="6" placeholder="输入清晰、完整的回答内容，支持多行排版..." required></textarea>
+                </div>
+
+                <div class="switch-row">
+                  <label class="switch-control" for="faq-enabled">
+                    <input id="faq-enabled" type="checkbox" name="enabled" checked>
+                    <span class="switch-track" aria-hidden="true"></span>
+                    <span class="switch-copy">
+                      <strong>立即启用该问答</strong>
+                      <small>开启后机器人会在回答相关客户咨询时优先引用</small>
+                    </span>
+                  </label>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" id="faq-submit" class="btn btn-primary">保存问答</button>
+                  <button type="button" id="faq-cancel" class="btn btn-secondary" hidden>取消编辑</button>
+                </div>
+              </div>
+            </form>
+
+            <section class="card faq-list-card" aria-labelledby="faq-list-heading">
+              <div class="card-header faq-list-header">
+                <div>
+                  <h2 id="faq-list-heading">已有问答</h2>
+                  <p id="faq-summary" class="card-sub">加载中...</p>
+                </div>
+                <div class="segmented segmented-sm" role="group" aria-label="按启用状态筛选">
+                  <button type="button" class="seg-btn" data-faq-filter="all" aria-pressed="true">全部</button>
+                  <button type="button" class="seg-btn" data-faq-filter="enabled" aria-pressed="false">已启用</button>
+                  <button type="button" class="seg-btn" data-faq-filter="disabled" aria-pressed="false">已停用</button>
+                </div>
+              </div>
+              <div id="faq-list" class="faq-items" aria-live="polite"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="tip" class="chart-tooltip" role="tooltip" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="admin.js"></script>
+</body>
+</html>
