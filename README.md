@@ -1,27 +1,36 @@
-<div align="center">
+# WeCom Bot · 企业微信 AI 助手
 
-# WeCom Bot
+**同事在企微里问订单、查日志。客服在后台看哪条回复没发出去。**
 
-**Self-hosted WeCom AI assistant powered by DeepSeek tool calling and read-only data tools.**  
-**企业微信 AI 数据与客服助手：长连接免公网回调、只读查库查日志看代码、隐私脱敏、人工确认建会议。**
+支持企业微信智能机器人长连接和微信客服回调。用 DeepSeek 调用只读 MySQL、日志和代码检索工具，创建会议前由人确认。智能机器人模式无需公网回调地址。
 
-[![CI](https://github.com/Jedi-ming/wecom-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/Jedi-ming/wecom-bot/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Java 8+](https://img.shields.io/badge/Java-8%2B-007396?logo=openjdk&logoColor=white)](pom.xml)
-[![Spring Boot 2.7](https://img.shields.io/badge/Spring%20Boot-2.7.18-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
-[![LLM: DeepSeek](https://img.shields.io/badge/LLM-DeepSeek-4D6BFE)](https://platform.deepseek.com/)
-[![Tests](https://img.shields.io/badge/tests-383-passing-10b981)](docs/testing.md)
-[![Release](https://img.shields.io/github/v/release/Jedi-ming/wecom-bot)](https://github.com/Jedi-ming/wecom-bot/releases)
+[![CI](https://github.com/Jedi-ming/wecom-bot/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Jedi-ming/wecom-bot/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)  **[离线体验](#离线体验) · [中文指南](#中文指南) · [English](#english) · [Docker](#run-with-docker-compose) · [Security](#security--privacy)**
 
-**[English](#english) · [简体中文](#中文指南) · [60-second Demo](#60-second-quickstart) · [Docker](#run-with-docker-compose) · [Security](#security--privacy)**
+**Self-hosted WeCom assistant for support teams.** Look up orders in chat, follow a failed reply back to the customer's question, and review delivery history. Try the admin console with fictional data and no API keys.
 
-<img src="docs/social-preview.png" width="100%" alt="WeCom Bot — DeepSeek tool calling, read-only MCP data tools, privacy redaction and reliable delivery">
+## 离线体验
 
-</div>
+用下面这条模拟会话走一遍客服排查流程。机器人已经生成答复，但多次尝试后仍未送达。后台保留了客户原话、回复内容和失败原因。
 
----
+<img src="docs/screenshots/failed-reply.png" width="748" alt="模拟会话中，客户询问 DEMO-1008 能否修改地址。后台定位到未送达的回复，显示多次重试仍失败。">
+
+在 macOS 或 Linux 上准备好 JDK 8 或 17、Maven 3.6+ 和 `/usr/bin/perl`，也可以直接用 [Docker Compose](#run-with-docker-compose)。
+
+```bash
+git clone --depth 1 https://github.com/Jedi-ming/wecom-bot.git
+cd wecom-bot
+./scripts/demo.sh
+```
+
+1. 打开 [本机管理台](http://127.0.0.1:18099/admin)，用演示账号 `admin` 和密码 `demo-admin` 登录。
+2. 在「数据概览」找到「发送失败记录」，点第一行的 **定位失败消息**。核对 `DEMO-1008` 的提问和失败原因。
+3. 试试同一会话里的另一条失败记录。页面会跳到对应消息。若消息超出最近 200 条，页面会提示未找到。
+
+演示使用 H2 内存库和预置对话，不向企微发消息，也不调用 DeepSeek。首次构建可能需要下载 Maven 依赖。按 `Ctrl+C` 停止，重启后重新生成样例。
 
 ## English
+
+[Run the demo](#60-second-quickstart) · [Connect MySQL](#connect-your-own-mysql-databases-via-mcp) · [Choose a channel](#channels--wecom-configuration) · [Admin API](#admin-console--api)
 
 WeCom Bot is a self-hosted **Spring Boot 2.7 / Java 8** assistant that lives inside WeCom (Enterprise WeChat) and answers internal business and engineering questions using **DeepSeek function calling**. It can query read-only MySQL databases through MCP, search Aliyun SLS logs and project source code, consult a customizable business handbook and FAQ knowledge base, and prepare WeCom meetings that are **created only after a human confirms**.
 
@@ -113,12 +122,12 @@ flowchart LR
 git clone https://github.com/Jedi-ming/wecom-bot.git
 cd wecom-bot
 ./scripts/demo.sh
-# equivalent to: mvn spring-boot:run -Dspring-boot.run.profiles=demo
 ```
 
 Open **http://127.0.0.1:18099/admin** — username `admin`, password `demo-admin` (override with `DEMO_ADMIN_PASSWORD`). It is pre-filled with **fictional demo data** (`demo-user-001`…`demo-user-012`, `DEMO-1001` order numbers) for the last 7 days.
 
-- Demo mode uses H2 in-memory MySQL and `DemoGateway`: **no WeCom WebSocket, no callback sync, no outbound messages**, even if real `WECOM_BOT_ID`/`WECOM_BOT_SECRET` happen to be in your shell environment.
+- The launcher binds to 127.0.0.1. Demo mode uses H2 in MySQL compatibility mode and `DemoGateway`: **no WeCom WebSocket, no callback sync, no outbound messages**, even if real `WECOM_BOT_ID`/`WECOM_BOT_SECRET` happen to be in your shell environment.
+- On the overview page, click **定位失败消息** in the first failure row. The dashboard highlights the exact reply about order `DEMO-1008`. The demo replays seeded messages without live AI calls.
 - Query the admin API directly:
 
   ```bash
@@ -320,7 +329,7 @@ Properties can be set in `local.env`, OS environment variables, or standard Spri
 The dashboard lives at `/admin` (redirects to `/admin/index.html`):
 
 - **Stats (`#stats`):** 7-day and 30-day views for distinct customers, customer messages, bot replies, data queries and failures, send failures with jump links, and token budget meter.
-- **Chats (`#chats`):** Search by exact `external_userid` (case-sensitive) and inspect message timelines.
+- **Chats (`#chats`):** Search by exact `external_userid` (case-sensitive). The failure list and conversation messages share a string `messageId`, so the dashboard can focus the selected reply within the latest 200 messages. Older entries show a notice.
 - **FAQ (`#faqs`):** Add or edit FAQ entries and toggle whether they are used by the bot (in-memory bigram ranking; takes effect on subsequent questions).
 
 REST endpoints under `/admin/api/*` (HTTP Basic `admin:<ADMIN_PASSWORD>`, JSON writes only to prevent CSRF form submissions):
@@ -400,21 +409,9 @@ WeCom Bot 是一个自托管的 **Java 8 / Spring Boot 2.7** 企业微信智能�
 
 ### 60 秒本地体验（离线演示模式）
 
-**前置条件**：JDK 8+、Maven 3.6+，macOS 或 Linux（工具子进程监护依赖 `/usr/bin/perl`）；或者用 Docker（见下文，无需本机 Java）。
+用 [离线体验](#离线体验) 启动本机管理台。`./scripts/demo.sh` 默认只监听 `127.0.0.1`。启动时会生成 7 天的模拟会话、工具调用和 FAQ。可通过 `DEMO_PORT` 和 `DEMO_ADMIN_PASSWORD` 修改演示端口和密码。
 
-```bash
-git clone https://github.com/Jedi-ming/wecom-bot.git
-cd wecom-bot
-./scripts/demo.sh
-# 等价于：mvn spring-boot:run -Dspring-boot.run.profiles=demo
-```
-
-浏览器打开 **http://127.0.0.1:18099/admin**，用户名 `admin`，密码 `demo-admin`（可通过环境变量 `DEMO_ADMIN_PASSWORD` 修改）。
-
-演示模式特点：
-- 使用 H2 内存数据库（MySQL 兼容模式）自动执行 `schema.sql`，启动时注入最近 7 天的**全虚构演示数据**（会话 ID 为 `demo-user-001` 等，单号为 `DEMO-1001` 等）。
-- 使用 `DemoGateway`：不建 WebSocket、不同步客服游标、不处理发件箱、不连 DeepSeek。即便你当前 shell 恰好设置了真实的 `WECOM_BOT_ID`，演示模式也不会去读它。
-- 想直接在真实凭证下跑生产模式，请复制 `local.env.example` 为 `local.env`（已被 `.gitignore` 忽略）后按下方说明填写。
+准备接入测试环境时，复制 `local.env.example` 为 `local.env`，按下方说明填写独立的测试凭据。
 
 #### 用 Docker Compose 一键跑演示
 
@@ -547,8 +544,8 @@ docker compose up --build
 启动后访问 `http://<主机>:<端口>/admin`（默认非 demo 端口 `18092`）：
 
 - **认证**：HTTP Basic，用户名固定为 `admin`，密码为 `ADMIN_PASSWORD`。出于安全设计，**未配置 `ADMIN_PASSWORD` 时整个 `/admin` 返回 `403` 直接关闭**。
-- **统计页**：近 7 天 / 近 30 天切换，展示服务客户数、客户消息、机器人回复、数据查询次数与失败数、发送失败明细（点击可直接跳到对应会话）和当日 token 预算进度条，以及每日消息与 token 图表。
-- **会话页**：按完整的 `external_userid`（区分大小写；机器人渠道内部可能带 `s:` 前缀，搜索时两者都会匹配）检索会话，右侧查看完整对话气泡与发送状态。
+- **统计页**：近 7 天 / 近 30 天切换，展示服务客户数、客户消息、机器人回复、数据查询次数与失败数、发送失败明细（通过字符串 `messageId` 定位到会话最近 200 条中的具体回复）和当日 token 预算进度条，以及每日消息与 token 图表。
+- **会话页**：按完整的 `external_userid`（区分大小写；机器人渠道内部可能带 `s:` 前缀，搜索时两者都会匹配）检索会话，右侧查看最近 200 条消息与发送状态。
 - **知识库页**：新增或编辑 FAQ（问题最长 500 字、答案最长 5000 字），勾选是否启用；检索为内存二元组（bigram）打分，保存后下一轮问答即生效，无需重启。
 - **写接口安全**：所有写操作只接受 `Content-Type: application/json`（跨站 HTML 表单无法构造），并返回 `Cache-Control: no-store`、CSP 和 `nosniff` 响应头。页面渲染全部使用 `textContent`，聊天内容不会被当作 HTML/脚本执行。
 

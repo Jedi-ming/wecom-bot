@@ -719,10 +719,12 @@ function renderFailures(failures) {
           type: 'button',
           class: 'btn btn-secondary btn-sm',
           onclick: () => {
+            $('search-user').value = '';
             selectedChatId = f.conversationId;
+            pendingFailureId = f.messageId;
             location.hash = 'chats';
           }
-        }, '查看会话', ICONS.arrowRight())
+        }, '定位失败消息', ICONS.arrowRight())
       ])
     )
   );
@@ -761,6 +763,7 @@ window.addEventListener('resize', () => {
    页面二：会话记录
    ================================================================ */
 let selectedChatId = null;
+let pendingFailureId = null;
 let chatListCache = [];
 
 function parseConversationUser(rawId) {
@@ -1029,6 +1032,8 @@ function alignThreadToLatest(thread, threadList) {
 }
 
 async function openChat(id) {
+  const failureId = pendingFailureId;
+  pendingFailureId = null;
   selectedChatId = id;
   document.querySelectorAll('#list .chat-item').forEach(btn => {
     btn.setAttribute('aria-pressed', String(Number(btn.dataset.id) === id));
@@ -1056,6 +1061,7 @@ async function openChat(id) {
     nodes.push(h('div', { class: 'thread-notice' }, '仅展示最近 200 条历史消息'));
   }
 
+  let target;
   list.forEach(m => {
     const isCustomer = m.role === 'CUSTOMER';
     const isHuman = m.role === 'HUMAN';
@@ -1100,18 +1106,25 @@ async function openChat(id) {
       );
     }
 
-    nodes.push(
-      h('article', { class: rowCls },
-        h('span', { class: avatarCls, 'aria-hidden': 'true' }, avatarIcon),
-        h('div', { class: 'msg-content' }, contentChildren)
-      )
+    const row = h('article', { class: rowCls },
+      h('span', { class: avatarCls, 'aria-hidden': 'true' }, avatarIcon),
+      h('div', { class: 'msg-content' }, contentChildren)
     );
+    if (failureId && m.messageId === failureId) target = row;
+    nodes.push(row);
   });
 
   const thread = $('thread');
   const threadList = h('div', { class: 'thread-list' }, nodes);
   thread.replaceChildren(threadList);
-  alignThreadToLatest(thread, threadList);
+  if (target) {
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: 'center' });
+  } else {
+    alignThreadToLatest(thread, threadList);
+    if (failureId) showError('当前会话最近 200 条消息中未找到该记录。');
+  }
 }
 
 /* ================================================================

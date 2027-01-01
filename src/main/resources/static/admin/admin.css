@@ -1346,6 +1346,12 @@ button, input, textarea {
   max-width: 82%;
 }
 
+.msg-row:focus {
+  outline: 2px solid var(--danger);
+  outline-offset: 5px;
+  border-radius: 8px;
+}
+
 .msg-row.is-out {
   align-self: flex-end;
   flex-direction: row-reverse;

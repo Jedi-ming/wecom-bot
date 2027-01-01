@@ -70,9 +70,9 @@ public class AdminController {
         result.put("customers", sql.queryForObject("select count(distinct conversation_id) from kf_message " +
                 "where role='CUSTOMER' and send_time>=?", Long.class, from));
         result.put("tokenBudget", budget);
-        result.put("failures", rows("select conversation_id,error,send_time from kf_message where role='BOT' " +
+        result.put("failures", rows("select concat('',id),conversation_id,error,send_time from kf_message where role='BOT' " +
                 "and status='FAILED' and send_time>=? order by id desc limit 20",
-                new String[]{"conversationId", "error", "time"}, from));
+                new String[]{"messageId", "conversationId", "error", "time"}, from));
         return result;
     }
 
@@ -98,9 +98,9 @@ public class AdminController {
     @ResponseBody
     @GetMapping("/api/conversations/{id}/messages")
     public List<Map<String, Object>> messages(@PathVariable long id) {
-        List<Map<String, Object>> list = rows("select role,msgtype,content,status,error,send_time from kf_message " +
+        List<Map<String, Object>> list = rows("select concat('',id),role,msgtype,content,status,error,send_time from kf_message " +
                 "where conversation_id=? order by id desc limit 200",
-                new String[]{"role", "type", "text", "status", "error", "time"}, id);
+                new String[]{"messageId", "role", "type", "text", "status", "error", "time"}, id);
         Collections.reverse(list);
         return list;
     }

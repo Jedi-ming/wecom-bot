@@ -57,6 +57,18 @@ class AdminTest {
     }
 
     @Test
+    void failuresIdentifyTheExactReplyEvenWhenTimestampsMatch() throws Exception {
+        message("first", 1, "BOT", "FAILED", null, NOW);
+        message("second", 1, "BOT", "FAILED", null, NOW);
+        mvc.perform(as("pw", get("/admin/api/stats")))
+                .andExpect(jsonPath("$.failures[0].messageId").value("2"))
+                .andExpect(jsonPath("$.failures[1].messageId").value("1"));
+        mvc.perform(as("pw", get("/admin/api/conversations/1/messages")))
+                .andExpect(jsonPath("$[0].messageId").value("1"))
+                .andExpect(jsonPath("$[1].messageId").value("2"));
+    }
+
+    @Test
     void countsByLocalDay() throws Exception {
         sql.update("insert into kf_conversation(open_kfid,external_userid) values('kf','u'),('kf','s:U')");
         message("a", 1, "CUSTOMER", "DONE", null, NOW);

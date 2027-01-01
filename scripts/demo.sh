@@ -8,6 +8,7 @@ cd "$(cd "$(dirname "$0")/.." && pwd)"
 unset WECOM_BOT_ID WECOM_BOT_SECRET WECOM_CORP_ID WECOM_SECRET WECOM_CALLBACK_TOKEN WECOM_CALLBACK_AES_KEY
 
 export SPRING_PROFILES_ACTIVE=demo
+export SERVER_ADDRESS=127.0.0.1
 if [ -f ./mvnw ]; then
   exec ./mvnw spring-boot:run -Dspring-boot.run.profiles=demo "$@"
 else
