@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>WeCom Bot · 哪条客服回复没发出去？</title>
+  <meta name="description" content="免登录体验企业微信客服消息排查。用三条模拟会话查看原问题、机器人回复和投递失败原因。Java、Spring Boot 和 WxJava 开源项目。">
+  <link rel="canonical" href="https://jedi-ming.github.io/wecom-bot/">
+  <meta property="og:title" content="WeCom Bot · 机器人答了，客户没收到？">
+  <meta property="og:description" content="点开三条模拟会话，按消息编号定位未送达的回复。无需安装，也不会连接企微。">
+  <meta property="og:image" content="https://jedi-ming.github.io/wecom-bot/screenshots/failed-reply.png">
+  <meta property="og:url" content="https://jedi-ming.github.io/wecom-bot/">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="bot.svg">
+  <link rel="stylesheet" href="walkthrough.css">
+</head>
+<body>
+<nav>
+  <a class="brand" href="https://github.com/Jedi-ming/wecom-bot"><img width="34" height="34" src="bot.svg" alt="">WeCom Bot</a>
+  <a lang="en" href="https://github.com/Jedi-ming/wecom-bot#english">English</a>
+  <a href="https://github.com/Jedi-ming/wecom-bot">GitHub ↗</a>
+</nav>
+<main>
+  <div class="kicker">微信客服　/　只读演示</div>
+  <h1>机器人答了，<span>客户没收到？</span></h1>
+  <p class="lead">选择一条发送失败的消息，查看客户原话、机器人回复和失败原因。</p>
+  <section aria-label="失败消息定位">
+    <div class="bar"><h2>未送达的回复 <span>3</span></h2><span>模拟数据 · 不连接企微</span></div>
+    <div class="cases" role="radiogroup" aria-label="选择失败消息">
+      <input type="radio" name="message" id="msg-250" checked aria-controls="reply-250">
+      <label for="msg-250"><span>收货地址</span><small>#250</small><em>demo-user-007</em></label>
+      <article id="reply-250" aria-label="收货地址的会话">
+        <header><code>demo-user-007</code><code>消息 #250</code></header>
+        <div class="thread">
+          <div class="customer">客户</div>
+          <p class="question">DEMO-1008 的收货地址能改吗</p>
+          <div class="bot">WeCom Bot</div>
+          <p class="reply">订单 DEMO-1008 尚未出库，可以在后台修改收货地址；出库后需联系物流拦截。</p>
+          <div class="error"><b>!</b> 发送失败 · 多次重试仍失败 <code>RETRY_LIMIT</code></div>
+        </div>
+      </article>
+      <input type="radio" name="message" id="msg-130" aria-controls="reply-130">
+      <label for="msg-130"><span>开具发票</span><small>#130</small><em>demo-user-001</em></label>
+      <article id="reply-130" aria-label="开具发票的会话">
+        <header><code>demo-user-001</code><code>消息 #130</code></header>
+        <div class="thread">
+          <div class="customer">客户</div>
+          <p class="question">DEMO-1013 支持开发票吗</p>
+          <div class="bot">WeCom Bot</div>
+          <p class="reply">支持电子普通发票，订单完成后可在订单详情页填写抬头申请，通常在 24 小时内开具。</p>
+          <div class="error"><b>!</b> 发送失败 · 多次重试仍失败 <code>RETRY_LIMIT</code></div>
+        </div>
+      </article>
+      <input type="radio" name="message" id="msg-40" aria-controls="reply-40">
+      <label for="msg-40"><span>接口报错</span><small>#40</small><em>demo-user-007</em></label>
+      <article id="reply-40" aria-label="接口报错的会话">
+        <header><code>demo-user-007</code><code>消息 #40</code></header>
+        <div class="thread">
+          <div class="customer">客户</div>
+          <p class="question">最近接口报错多不多</p>
+          <div class="bot">WeCom Bot</div>
+          <p class="reply">演示日志中过去一小时 ERROR 共 12 条，集中在库存查询超时，未发现支付回调异常。</p>
+          <div class="error"><b>!</b> 发送失败 · 多次重试仍失败 <code>RETRY_LIMIT</code></div>
+        </div>
+      </article>
+    </div>
+  </section>
+  <aside>
+    <strong>同一位客户，两条失败消息</strong>
+    <p>点“收货地址”和“接口报错”试试。它们都属于 <code>demo-user-007</code>，但消息编号分别是 #250 和 #40。管理台按编号定位到对应回复，不用在整段聊天里翻找。</p>
+    <a href="screenshots/failed-reply.png">查看管理台截图 ↗</a>
+  </aside>
+  <section class="run">
+    <div><h2>在本机运行完整演示</h2>
+    <p>使用模拟会话和 H2 内存库，无需企微或模型密钥。</p>
+    <a href="https://github.com/Jedi-ming/wecom-bot#离线体验">环境要求与登录步骤 ↗</a></div>
+    <pre><code>git clone --depth 1 https://github.com/Jedi-ming/wecom-bot.git
+cd wecom-bot
+./scripts/demo.sh</code></pre>
+  </section>
+</main>
+<footer>WeCom Bot　·　MIT　·　<a href="https://github.com/Jedi-ming/wecom-bot/blob/main/src/main/java/io/github/jediming/wecombot/demo/DemoDataInitializer.java">演示数据来源 ↗</a></footer>
+</body>
+</html>

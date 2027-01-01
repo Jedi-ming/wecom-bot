@@ -8,6 +8,8 @@
 
 **Self-hosted WeCom assistant for support teams.** Look up orders in chat, follow a failed reply back to the customer's question, and review delivery history. Try the admin console with fictional data and no API keys.
 
+[**在线查看 3 条失败回复 →**](https://jedi-ming.github.io/wecom-bot/) · [运行本地演示](#离线体验) · [English](#english)
+
 ## 离线体验
 
 用下面这条模拟会话走一遍客服排查流程。机器人已经生成答复，但多次尝试后仍未送达。后台保留了客户原话、回复内容和失败原因。
@@ -30,7 +32,7 @@ cd wecom-bot
 
 ## English
 
-[Run the demo](#60-second-quickstart) · [Connect MySQL](#connect-your-own-mysql-databases-via-mcp) · [Choose a channel](#channels--wecom-configuration) · [Admin API](#admin-console--api)
+[Explore 3 sample replies in the browser (中文)](https://jedi-ming.github.io/wecom-bot/) · [Run the demo](#60-second-quickstart) · [Connect MySQL](#connect-your-own-mysql-databases-via-mcp) · [Choose a channel](#channels--wecom-configuration) · [Admin API](#admin-console--api)
 
 WeCom Bot is a self-hosted **Spring Boot 2.7 / Java 8** assistant that lives inside WeCom (Enterprise WeChat) and answers internal business and engineering questions using **DeepSeek function calling**. It can query read-only MySQL databases through MCP, search Aliyun SLS logs and project source code, consult a customizable business handbook and FAQ knowledge base, and prepare WeCom meetings that are **created only after a human confirms**.
 
